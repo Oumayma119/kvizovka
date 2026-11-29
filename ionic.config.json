@@ -1,0 +1,7 @@
+{
+  "name": "kvizovka",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
