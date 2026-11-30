@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Room</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="wrap">
+    @if (localError()) {
+    <p class="message is-error" role="alert">{{ localError() }}</p>
+    } @if (rooms.errorMessage()) {
+    <p class="message is-error" role="alert">{{ rooms.errorMessage() }}</p>
+    } @if (!rooms.ready()) {
+    <div class="state-message" role="status">
+      <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+      <p>Connecting to the room…</p>
+    </div>
+    } @else if (rooms.room(); as room) {
+    <p class="eyebrow">Code for friends</p>
+    <div class="code-row" aria-label="Room code">
+      @for (letter of letters(); track $index) {
+      <span class="code-letter">{{ letter }}</span>
+      }
+    </div>
+    <p class="note">{{ describeSource(room.questionSource) }}</p>
+    <div class="actions">
+      <ion-button class="ghost" expand="block" (click)="copyCode(room.code)">
+        {{ copied() ? 'Code copied' : 'Copy code' }}
+      </ion-button>
+    </div>
+
+    <section class="card">
+      <h2>Players · {{ rooms.players().length }}</h2>
+      <div class="stack">
+        @for (player of rooms.players(); track player.id) {
+        <article class="player-row">
+          <app-avatar [name]="player.name" [image]="player.avatar" size="sm" />
+          <p class="grow">{{ player.name }}</p>
+          @if (player.id === room.hostId) {
+          <span class="tag">Host</span>
+          }
+        </article>
+        } @empty {
+        <p class="note">Nobody is here yet.</p>
+        }
+      </div>
+    </section>
+
+    <div class="actions">
+      @if (isHost()) {
+      <ion-button class="ink" expand="block" [disabled]="busy() || rooms.players().length === 0" (click)="startGame()">
+        {{ busy() ? 'Starting…' : 'Start game' }}
+      </ion-button>
+      <p class="note">After the start, everyone sees the same question. This phone keeps the timer.</p>
+      } @else {
+      <p class="note">Waiting for the host. The game opens on its own.</p>
+      }
+    </div>
+    }
+  </div>
+</ion-content>

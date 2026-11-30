@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      @if (rooms.room(); as room) { Question {{ room.questionIndex + 1 }} / {{ room.questions.length }} } @else { Quiz }
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="wrap">
+    @if (localError()) {
+    <p class="message is-error" role="alert">{{ localError() }}</p>
+    } @if (rooms.errorMessage()) {
+    <p class="message is-error" role="alert">{{ rooms.errorMessage() }}</p>
+    } @if (rooms.room(); as room) { @if (current(); as question) {
+    <div class="play-meta">
+      <p class="eyebrow">{{ question.category }}</p>
+      @if (room.status === 'question') {
+      <p class="seconds" aria-live="polite">{{ secondsLeft() }}s</p>
+      } @else {
+      <p class="seconds">{{ revealLeft() }}s</p>
+      }
+    </div>
+
+    @if (room.status === 'question') {
+    <div class="timer" [class.is-low]="timerRatio() < 0.25">
+      <span [style.width.%]="timerRatio() * 100"></span>
+    </div>
+    }
+
+    <h1 class="question">{{ question.text }}</h1>
+
+    <div class="choices">
+      @for (choice of question.choices; track $index) {
+      <button
+        type="button"
+        class="choice"
+        [attr.data-tone]="$index"
+        [disabled]="!canAnswer()"
+        [class.is-correct]="room.status === 'reveal' && room.correctIndex === $index"
+        [class.is-wrong]="room.status === 'reveal' && myAnswer()?.choiceIndex === $index && room.correctIndex !== $index"
+        [class.is-dim]="room.status === 'reveal' && room.correctIndex !== $index && myAnswer()?.choiceIndex !== $index"
+        (click)="choose($index)"
+      >
+        <span class="letter">{{ letters[$index] }}</span>
+        <span>{{ choice }}</span>
+      </button>
+      }
+    </div>
+
+    @if (room.status === 'reveal') {
+    <div
+      class="reveal"
+      aria-live="polite"
+      [class.is-correct]="myPoints() !== null && myPoints() !== 0"
+      [class.is-wrong]="myAnswer() !== null && myPoints() === 0"
+    >
+      @if (myAnswer() === null) {
+      <strong>Time's up</strong>
+      } @else if (myPoints() === 0) {
+      <strong>Wrong</strong>
+      } @else {
+      <strong>Correct +{{ myPoints() }}</strong>
+      }
+      <p>Next round in {{ revealLeft() }}s</p>
+    </div>
+
+    <section class="card">
+      <h2>Standings</h2>
+      <div class="stack">
+        @for (row of rows(); track row.playerId; let index = $index) {
+        <article class="score-row" [class.is-me]="row.playerId === auth.userId()" [class.is-winner]="index === 0">
+          <span class="rank">{{ index + 1 }}</span>
+          <app-avatar [name]="row.name" [image]="row.avatar" size="sm" />
+          <p class="grow">{{ row.name }}</p>
+          <p class="score">{{ row.score }}</p>
+        </article>
+        }
+      </div>
+    </section>
+    } @else {
+    <p class="note" aria-live="polite">
+      @if (myAnswer()) { Answer saved. {{ answerCount() }} / {{ rooms.players().length }} answered. } @else { {{
+      answerCount() }} / {{ rooms.players().length }} answered. }
+    </p>
+    } } } @else if (!localError() && !rooms.errorMessage()) {
+    <p class="state-message">Loading the question…</p>
+    }
+  </div>
+</ion-content>
