@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>History</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="has-tabbar">
+  <div class="wrap">
+    <p class="lede">Scores stay on this phone even without a network. They are not sent to the cloud.</p>
+
+    @if (!history.initialized()) {
+    <p class="state-message">Loading history…</p>
+    } @else if (history.records().length === 0) {
+    <p class="state-message">Nothing here yet. A record appears after you finish a game.</p>
+    } @else {
+    <div class="stack">
+      @for (record of history.records(); track record.id) {
+      <article class="score-row">
+        <div class="grow">
+          <p>Room {{ record.code }}</p>
+          <p class="note">{{ record.playedAt | date: 'MMM d, y, h:mm a' }}</p>
+          <p class="note">{{ describeSource(record.source) }}</p>
+        </div>
+        <div>
+          <p class="score">{{ record.score }}</p>
+          <p class="note">{{ record.correctCount }}/{{ record.questionCount }}</p>
+        </div>
+      </article>
+      }
+    </div>
+    <div class="actions">
+      <ion-button class="ghost" expand="block" (click)="clear()">Clear history</ion-button>
+    </div>
+    }
+  </div>
+</ion-content>
+
+<app-bottom-nav />
