@@ -10,6 +10,10 @@ export const routes: Routes = [
     loadComponent: () => import('./history/history.page').then((m) => m.HistoryPage),
   },
   {
+    path: 'about',
+    loadComponent: () => import('./about/about.page').then((m) => m.AboutPage),
+  },
+  {
     path: 'lobby/:code',
     loadComponent: () => import('./lobby/lobby.page').then((m) => m.LobbyPage),
   },
@@ -18,8 +22,8 @@ export const routes: Routes = [
     loadComponent: () => import('./play/play.page').then((m) => m.PlayPage),
   },
   {
-    path: 'about',
-    loadComponent: () => import('./about/about.page').then((m) => m.AboutPage),
+    path: 'results/:code',
+    loadComponent: () => import('./results/results.page').then((m) => m.ResultsPage),
   },
   {
     path: '',

@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Results</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="wrap">
+    @if (localError()) {
+    <p class="message is-error" role="alert">{{ localError() }}</p>
+    } @if (rooms.room(); as room) {
+    <p class="eyebrow">Room {{ room.code }}</p>
+    @if (winner(); as first) {
+    <h1 class="question">{{ first.name }} is first</h1>
+    <p class="lede">{{ first.score }} points · {{ first.correctCount }}/{{ room.questions.length }} correct</p>
+    }
+    <p class="note">{{ describeSource(room.questionSource) }}</p>
+
+    <div class="stack">
+      @for (row of rows(); track row.playerId; let index = $index) {
+      <article class="score-row" [class.is-me]="row.playerId === auth.userId()" [class.is-winner]="index === 0">
+        <span class="rank">{{ index + 1 }}</span>
+        <app-avatar [name]="row.name" [image]="row.avatar" size="sm" />
+        <div class="grow">
+          <p>{{ row.name }}</p>
+          <p class="note">{{ row.correctCount }}/{{ room.questions.length }} correct</p>
+        </div>
+        <p class="score">{{ row.score }}</p>
+      </article>
+      }
+    </div>
+
+    <div class="actions">
+      <ion-button class="ink" expand="block" (click)="goHome()">Back home</ion-button>
+    </div>
+    }
+  </div>
+</ion-content>
