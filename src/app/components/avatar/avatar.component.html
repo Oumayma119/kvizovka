@@ -1,0 +1,12 @@
+@if (image()) {
+  <img class="avatar" [class.avatar-sm]="size() === 'sm'" [src]="image()" [alt]="name()" />
+} @else {
+  <span
+    class="avatar avatar-fallback"
+    [class.avatar-sm]="size() === 'sm'"
+    [style.background]="color()"
+    aria-hidden="true"
+  >
+    {{ initial() }}
+  </span>
+}

@@ -1,0 +1,21 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+.avatar {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  color: #fffaf3;
+  font-weight: 800;
+}
+
+.avatar-sm {
+  width: 2.35rem;
+  height: 2.35rem;
+  font-size: 0.95rem;
+}
