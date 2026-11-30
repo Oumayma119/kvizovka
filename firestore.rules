@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isHost(code) {
+      return signedIn()
+        && request.auth.uid == get(/databases/$(database)/documents/rooms/$(code)).data.hostId;
+    }
+
+    match /rooms/{code} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.auth.uid == request.resource.data.hostId
+        && request.resource.data.code == code
+        && request.resource.data.status == 'lobby';
+
+      allow update, delete: if signedIn()
+        && request.auth.uid == resource.data.hostId;
+
+      match /players/{playerId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && request.auth.uid == playerId
+          && request.resource.data.id == playerId
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 16
+          && request.resource.data.avatar is string
+          && request.resource.data.avatar.size() < 180000;
+        allow delete: if false;
+      }
+
+      match /answers/{answerId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.playerId == request.auth.uid
+          && answerId == string(request.resource.data.questionIndex) + '_' + request.auth.uid
+          && request.resource.data.choiceIndex is number
+          && request.resource.data.choiceIndex >= 0
+          && request.resource.data.choiceIndex <= 3
+          && request.resource.data.elapsedMs is number
+          && request.resource.data.elapsedMs >= 0
+          && request.resource.data.elapsedMs <= 30000;
+        allow update, delete: if false;
+      }
+
+      match /private/{docId} {
+        allow read, write: if isHost(code);
+      }
+    }
+  }
+}
