@@ -1,0 +1,135 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Kvízovka</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="has-tabbar">
+  <div class="wrap">
+    <div class="brand">
+      <img src="assets/icon/icon-192.png" alt="" width="48" height="48" />
+      <div>
+        <p class="eyebrow">Live quiz</p>
+        <h1>One code, the same question</h1>
+      </div>
+    </div>
+    <p class="lede">The host creates a room. Everyone else joins with the code and answers together.</p>
+
+    @if (!configured) {
+    <section class="banner" role="status">
+      <h2>Firebase is missing</h2>
+      <p>
+        Add your own project to <code>src/environments/environment.ts</code> and to <code>environment.prod.ts</code>.
+        The README covers anonymous sign-in and the Firestore rules.
+      </p>
+    </section>
+    }
+
+    <section class="card">
+      <h2>Who is playing</h2>
+      <div class="profile-row">
+        <app-avatar [name]="name() || 'Player'" [image]="avatar()" />
+        <div class="grow">
+          <p>{{ name().trim() || 'No name yet' }}</p>
+          <p>Your photo is visible to others in the room.</p>
+        </div>
+      </div>
+
+      <ion-input
+        label="Your name"
+        label-placement="stacked"
+        fill="outline"
+        maxlength="16"
+        [value]="name()"
+        (ionInput)="onNameInput($event)"
+      ></ion-input>
+
+      <div class="actions">
+        <ion-button class="ghost" expand="block" [disabled]="busy()" (click)="takePhoto()">
+          <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+          {{ busy() ? 'Please wait…' : 'Take a photo' }}
+        </ion-button>
+        @if (avatar()) {
+        <ion-button class="ghost" expand="block" fill="clear" (click)="clearAvatar()">Remove photo</ion-button>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>New room</h2>
+      <p>Questions are downloaded once, and everyone gets the same answer order.</p>
+
+      <ion-select
+        label="Topic"
+        label-placement="stacked"
+        interface="alert"
+        cancel-text="Cancel"
+        ok-text="Select"
+        [value]="categoryId()"
+        (ionChange)="onCategory($event)"
+      >
+        @for (category of categories; track category.id) {
+        <ion-select-option [value]="category.id">{{ category.label }}</ion-select-option>
+        }
+      </ion-select>
+
+      <ion-select
+        label="Difficulty"
+        label-placement="stacked"
+        interface="alert"
+        cancel-text="Cancel"
+        ok-text="Select"
+        [value]="difficulty()"
+        (ionChange)="onDifficulty($event)"
+      >
+        @for (item of difficulties; track item.id) {
+        <ion-select-option [value]="item.id">{{ item.label }}</ion-select-option>
+        }
+      </ion-select>
+
+      <ion-select
+        label="Number of questions"
+        label-placement="stacked"
+        interface="alert"
+        cancel-text="Cancel"
+        ok-text="Select"
+        [value]="amount()"
+        (ionChange)="onAmount($event)"
+      >
+        <ion-select-option [value]="5">5 questions</ion-select-option>
+        <ion-select-option [value]="10">10 questions</ion-select-option>
+      </ion-select>
+
+      <div class="actions">
+        <ion-button class="ink" expand="block" [disabled]="busy()" (click)="createRoom()">
+          {{ busy() ? 'Preparing…' : 'Create room' }}
+        </ion-button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>I have a code</h2>
+      <p>Four characters from the host's phone.</p>
+      <ion-input
+        label="Room code"
+        label-placement="stacked"
+        fill="outline"
+        maxlength="4"
+        autocapitalize="characters"
+        [value]="code()"
+        (ionInput)="onCodeInput($event)"
+      ></ion-input>
+      <div class="actions">
+        <ion-button class="ink" expand="block" [disabled]="busy()" (click)="joinRoom()">
+          {{ busy() ? 'Joining…' : 'Join' }}
+        </ion-button>
+      </div>
+    </section>
+
+    @if (errorMessage()) {
+    <p class="message is-error" role="alert">{{ errorMessage() }}</p>
+    }
+  </div>
+</ion-content>
+
+<app-bottom-nav />
