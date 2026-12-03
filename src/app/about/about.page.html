@@ -8,7 +8,6 @@
   <div class="wrap">
     <p class="eyebrow">{{ course }}</p>
     <h1 class="question">{{ name }}</h1>
-    <p class="lede">{{ authors }}</p>
 
     <section class="card">
       <h2>How a round works</h2>
@@ -18,7 +17,7 @@
           cannot read.
         </li>
         <li>Everyone listens to the same room document. When the status changes, the screen changes on its own.</li>
-        <li>The clock is not sent on every tick. Phones count from the start time the host wrote.</li>
+        <li>The clock is not sent on every tick.</li>
         <li>An answer is written once. Points are calculated at the reveal, based on speed.</li>
         <li>
           A question lasts {{ questionSeconds }} seconds. The reveal lasts {{ revealSeconds }} seconds, then the host
@@ -33,22 +32,12 @@
         <li>Several screens and routes: home, lobby, game, results, history, and about.</li>
         <li>Preferences: name, photo, and the history of finished games.</li>
         <li>Open Trivia DB, a REST API with no key. If it does not respond, the phone uses a backup set.</li>
-        <li>Firebase Anonymous and Cloud Firestore, with an <code>onSnapshot</code> listener as in CV8.</li>
+        <li>Firebase Anonymous and Cloud Firestore, with an <code>onSnapshot</code>.</li>
         <li>The camera for an avatar, and vibration on a wrong answer.</li>
         <li>Tests for scoring, ranking, and the moves between rounds.</li>
       </ul>
     </section>
 
-    <section class="card">
-      <h2>Question source</h2>
-      <p>
-        Data from
-        <a href="https://opentdb.com/">Open Trivia DB</a>
-        is under the
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-        license. The backup questions are original and written in English.
-      </p>
-    </section>
   </div>
 </ion-content>
 
